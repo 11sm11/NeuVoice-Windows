@@ -1,0 +1,18 @@
+# Models and build artifacts
+*.gguf
+neutts-data/
+dist/
+build/
+sapi/build/
+**/bin/
+**/obj/
+.vs/
+*.user
+*.exe
+*.dll
+*.lib
+*.pdb
+*.exp
+*.ilk
+*.wav
+*.log

@@ -1,0 +1,27 @@
+NeuVoice Windows — Third-Party Licenses & Notices
+==================================================
+
+1. NeuTTS Mini 1 & NeuTTS Runtime (neutts.dll, neutts-backbone-q8_0.gguf,
+   neutts-decoder-q8_0.gguf, stock .mtv voices, neutts-data/)
+   Copyright Neuphonic Limited
+   Source: https://github.com/neuphonic/neutts
+   Models: https://huggingface.co/neuphonic/neutts-mini-1
+   License: NeuTTS Open License v1.1 (see LICENSE_NEUTTS.txt)
+   Allows free non-commercial and research use, and commercial use by
+   entities under US$1M annual revenue; larger commercial deployments
+   require a paid license from Neuphonic Limited.
+
+2. NeuTTS Voice Encoder (neutts-voice-encoder-q8_0.gguf)
+   Derived from Qwen3-TTS by Alibaba Cloud
+   Copyright Neuphonic Limited
+   License: Apache License 2.0 (see LICENSE_APACHE_2.0.txt)
+
+3. Stock Voices (voices/*.mtv)
+   Created from recordings in:
+   - Google FLEURS (CC BY 4.0)
+   - Mozilla Common Voice (CC0 1.0)
+
+4. NAudio
+   Copyright 2020 Mark Heath
+   License: MIT License
+   https://github.com/naudio/NAudio
