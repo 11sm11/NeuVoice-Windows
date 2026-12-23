@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using NAudio.Wave;
 using NeuVoice.Core;
+using VoiceInfo = NeuVoice.Core.VoiceInfo;
 
 namespace NeuVoice.App;
 
