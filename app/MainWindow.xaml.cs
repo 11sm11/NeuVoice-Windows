@@ -151,6 +151,33 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ImportMtv_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFileDialog
+        {
+            Filter = "NeuVoice Voice Files (*.mtv)|*.mtv|All Files (*.*)|*.*",
+            Title = "Select .mtv Voice File"
+        };
+        if (dlg.ShowDialog(this) != true) return;
+
+        var languages = (CloneLangBox.ItemsSource as IEnumerable<string>) ?? new[] { "en" };
+        var importDlg = new ImportMtvDialog(Path.GetFileName(dlg.FileName), languages) { Owner = this };
+        if (importDlg.ShowDialog() != true) return;
+
+        try
+        {
+            var imported = _store.ImportMtvVoice(dlg.FileName, importDlg.VoiceName, importDlg.VoiceLanguage, importDlg.Transcript);
+            ReloadVoices(selectId: imported.Id);
+            _store.SaveActiveVoice(imported);
+            StatusBarText.Text = "Imported voice \"" + imported.DisplayName + "\" (active in app & SAPI 5).";
+        }
+        catch (Exception ex)
+        {
+            StatusBarText.Text = "Import failed: " + ex.Message;
+            MessageBox.Show(this, ex.Message, "Import .mtv Failed", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private void DeleteVoice_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.Tag is string voiceId)

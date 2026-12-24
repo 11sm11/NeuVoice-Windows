@@ -8,10 +8,11 @@ Offline Windows 64-bit text-to-speech desktop app and **Windows SAPI 5 system TT
 - **Windows SAPI 5 System Voice (`NeuVoice`):** Registers a 64-bit SAPI 5 COM engine (`NeuVoiceSapi.dll`) so any Windows application using SAPI 5 or WebView2 Speech API (including Windows Speech settings, Edge/Chrome, and Vocal MOE Windows) can speak with NeuVoice automatically.
 - **Live Streaming Synthesis:** Streams 24 kHz 16-bit mono PCM directly to SAPI 5 and the desktop app as audio is generated, with instant cancellation/abort support.
 - **On-Device Voice Cloning:** Record from your microphone or import a `.wav` file, enter the reference transcript, and clone custom voices directly on your PC. Switching or cloning a voice in the desktop app updates SAPI 5 immediately on the next utterance.
+- **Import `.mtv` Voices:** Import an existing `.mtv` voice file (for example, one shared from NeuVoice Android) by entering its voice name, language, and reference transcript. Imported voices appear in the Voices list and can be selected like any other voice.
 
 ## Installing
 
-Run `NeuVoice-Windows-v1.0-setup.exe` (64-bit Windows 10/11). The installer bundles the desktop app, `neutts.dll`, `NeuVoiceSapi.dll`, the 22 stock voices, `neutts-data/`, and the Q8_0 models, and automatically registers `NeuVoice` as a Windows SAPI 5 voice.
+Run `NeuVoice-Windows-v1.1-setup.exe` (64-bit Windows 10/11). The installer bundles the desktop app, `neutts.dll`, `NeuVoiceSapi.dll`, the 22 stock voices, `neutts-data/`, and the Q8_0 models, and automatically registers `NeuVoice` as a Windows SAPI 5 voice.
 
 ## Building from Source
 
@@ -21,7 +22,7 @@ The GitHub Actions workflow (`.github/workflows/build.yml`) builds the entire st
 2. Builds `sapi/NeuVoiceSapi.dll` and runs `NeuVoiceSapiTests.exe`.
 3. Runs .NET 8 unit tests (`tests/NeuVoice.Tests.csproj`) and publishes the self-contained WPF app (`app/NeuVoice.csproj`).
 4. Runs a live Windows SAPI 5 end-to-end smoke test (registers `NeuVoiceSapi.dll`, enumerates `SAPI.SpVoice`, synthesizes speech to a 24 kHz WAV file, verifies header & audio payload, and unregisters cleanly).
-5. Packages `NeuVoice-Windows-v1.0-setup.exe` with Inno Setup.
+5. Packages `NeuVoice-Windows-v1.1-setup.exe` with Inno Setup.
 
 ## Licenses & Attribution
 

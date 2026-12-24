@@ -57,9 +57,12 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="10"/>
                                 <ColumnDefinition Width="120"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBox x:Name="SearchBox" Grid.Column="0" ToolTip="Search voices by name or language" TextChanged="Filter_Changed"/>
                             <ComboBox x:Name="LanguageFilter" Grid.Column="2" SelectionChanged="Filter_Changed" Background="#F8FAFC" Foreground="#0F172A"/>
+                            <Button x:Name="ImportMtvBtn" Grid.Column="4" Content="Import .mtv..." Style="{StaticResource SecondaryButton}" ToolTip="Import an existing .mtv voice file" Click="ImportMtv_Click"/>
                         </Grid>
 
                         <ListBox x:Name="VoicesList"

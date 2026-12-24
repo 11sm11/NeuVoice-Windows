@@ -164,6 +164,63 @@ public sealed class VoiceStore
                ?? allVoices[0];
     }
 
+    /// <summary>
+    /// Imports an existing .mtv voice file (same flow as NeuVoice Android's "Import .mtv"):
+    /// copies it into the custom voices folder as &lt;id&gt;.mtv and registers it in custom_voices.json.
+    /// On any failure the copied file and temp file are removed and nothing is registered.
+    /// </summary>
+    public VoiceInfo ImportMtvVoice(string sourceMtvPath, string name, string language, string transcript)
+    {
+        name = (name ?? "").Trim();
+        language = (language ?? "").Trim();
+        transcript = (transcript ?? "").Trim();
+
+        if (name.Length == 0)
+            throw new ArgumentException("Voice name is required.", nameof(name));
+        if (transcript.Length == 0)
+            throw new ArgumentException("Reference transcript is required.", nameof(transcript));
+        if (language.Length == 0)
+            language = "en";
+        if (string.IsNullOrWhiteSpace(sourceMtvPath) || !File.Exists(sourceMtvPath))
+            throw new FileNotFoundException("Cannot open selected file", sourceMtvPath);
+
+        Directory.CreateDirectory(UserDataDir);
+        Directory.CreateDirectory(CustomVoicesDir);
+
+        var id = SanitizeVoiceId(name);
+        var dest = Path.Combine(CustomVoicesDir, id + ".mtv");
+        for (int n = 2; File.Exists(dest); n++)
+        {
+            id = SanitizeVoiceId(name) + "_" + n;
+            dest = Path.Combine(CustomVoicesDir, id + ".mtv");
+        }
+        var tmp = dest + ".tmp";
+
+        try
+        {
+            File.Copy(sourceMtvPath, tmp, overwrite: true);
+            File.Move(tmp, dest, overwrite: true);
+
+            var voice = new VoiceInfo
+            {
+                Id = id,
+                DisplayName = name,
+                Language = language,
+                Transcript = transcript,
+                FilePath = dest,
+                IsCustom = true
+            };
+            AddCustomVoice(voice);
+            return voice;
+        }
+        catch
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            try { if (File.Exists(dest)) File.Delete(dest); } catch { }
+            throw;
+        }
+    }
+
     public static string SanitizeVoiceId(string displayName)
     {
         var chars = displayName.Trim().ToLowerInvariant()

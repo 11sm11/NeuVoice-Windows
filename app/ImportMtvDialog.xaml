@@ -1,0 +1,30 @@
+<Window x:Class="NeuVoice.App.ImportMtvDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Import .mtv Voice"
+        Width="480" SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="#0F172A"
+        Foreground="#F8FAFC">
+    <StackPanel Margin="18">
+        <TextBlock Text="Import .mtv Voice" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC"/>
+        <TextBlock x:Name="FileText" Text="File: " FontSize="12" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,4,0,12"/>
+
+        <TextBlock Text="Voice Name *" FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,4"/>
+        <TextBox x:Name="NameBox" TextChanged="Fields_Changed" Margin="0,0,0,10"/>
+
+        <TextBlock Text="Language *" FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,4"/>
+        <ComboBox x:Name="LangBox" Background="#F8FAFC" Foreground="#0F172A" Margin="0,0,0,10"/>
+
+        <TextBlock Text="Reference Transcript (required) *" FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,4"/>
+        <TextBox x:Name="TranscriptBox" Height="76" AcceptsReturn="True" TextWrapping="Wrap"
+                 ToolTip="Every word said in the original recording" TextChanged="Fields_Changed"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Width="90" Margin="0,0,8,0" IsCancel="True"/>
+            <Button x:Name="ImportBtn" Content="Import" Style="{StaticResource PrimaryButton}" Width="100" IsDefault="True" IsEnabled="False" Click="Import_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
