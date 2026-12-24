@@ -33,7 +33,7 @@
                 <Border x:Name="SapiStatusBadge" CornerRadius="12" Padding="10,5" Margin="0,0,10,0" Background="#1E293B" BorderBrush="#334155" BorderThickness="1">
                     <TextBlock x:Name="SapiStatusText" Text="Checking SAPI 5..." FontSize="12" FontWeight="SemiBold"/>
                 </Border>
-                <Button Content="Licenses" Style="{StaticResource SecondaryButton}" Click="Licenses_Click"/>
+                <Button Content="About" Style="{StaticResource SecondaryButton}" Click="Licenses_Click"/>
             </StackPanel>
         </Grid>
 
