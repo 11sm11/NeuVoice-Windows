@@ -9,7 +9,7 @@ namespace NeuVoice.App;
 
 public partial class LicensesWindow : Window
 {
-    public const string AppVersion = "v1.2";
+    public const string AppVersion = "v1.3";
     private const string ReleasesUrl = "https://api.github.com/repos/11sm11/NeuVoice-Windows/releases";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 

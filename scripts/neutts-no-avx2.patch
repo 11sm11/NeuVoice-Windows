@@ -1,0 +1,72 @@
+diff --git a/runtime/CMakeLists.txt b/runtime/CMakeLists.txt
+index 9772e1d..81d7a69 100644
+--- a/runtime/CMakeLists.txt
++++ b/runtime/CMakeLists.txt
+@@ -21,6 +21,7 @@ set(NEUTTS_CPU_TIERS "" CACHE STRING
+ # The usage report (README.md, "Telemetry"). Its "build" field says "official" only for Neuphonic's release builds,
+ # and the Apple layer sends only once it has a URL; the Android AAR takes the URL from build_android.sh.
+ option(NEUTTS_OFFICIAL_BUILD "Neuphonic's own release build" OFF)
++option(NEUTTS_NO_AVX2 "x86_64: build for the baseline instruction set (no AVX/AVX2/FMA/F16C, no AVX2 check)" OFF)
+ set(NEUTTS_TELEMETRY_URL "https://gwyaqyqxbqlunjszxhyf.supabase.co/functions/v1/neutts-telemetry" CACHE STRING
+     "where the platform layers send the daily usage report; empty: nowhere")
+ # Who decides and what is sent (README.md, "Telemetry").
+@@ -100,10 +101,17 @@ if(APPLE)
+     set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+     set(GGML_BLAS OFF CACHE BOOL "" FORCE)
+ endif()
++if(NEUTTS_X86 AND NEUTTS_NO_AVX2)
++    # Baseline x86_64 (SSE2): ggml's own defaults turn AVX, AVX2, FMA, F16C, BMI2 and SSE4.2 on.
++    foreach(f GGML_AVX GGML_AVX2 GGML_FMA GGML_F16C GGML_BMI2 GGML_SSE42 GGML_AVX_VNNI GGML_AVX512)
++        set(${f} OFF CACHE BOOL "" FORCE)
++    endforeach()
++    set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
++endif()
+ include(cmake/ggml.cmake)
+ if(NOT NEUTTS_X86)   # its products of unquantized weights are for the CPUs our own kernels don't cover
+     target_compile_definitions(ggml-cpu PRIVATE NEURUN_SGEMM_QUANT_ONLY=1)
+-else()
++elseif(NOT NEUTTS_NO_AVX2)
+     target_compile_definitions(ggml-cpu PRIVATE NEURUN_X86_KERNELS=1)   # AVX2, AVX-VNNI or AVX-512, by the CPU
+ endif()
+ if(NEUTTS_CPU_TIERS)
+@@ -136,7 +144,7 @@ add_library(neutts_engine STATIC
+ )
+ target_include_directories(neutts_engine PUBLIC ${RT}/include ${RT}/models ${RT}/vendor src/engine)
+ target_compile_definitions(neutts_engine PRIVATE MTTS_VERSION="${NEUTTS_VERSION}")
+-if(NEUTTS_X86)
++if(NEUTTS_X86 AND NOT NEUTTS_NO_AVX2)
+     target_compile_definitions(neutts_engine PRIVATE NEURUN_X86_KERNELS=1)
+ endif()
+ if(NEUTTS_CPU_TIERS)
+@@ -159,7 +167,7 @@ else()
+ endif()
+ set_target_properties(neutts_engine PROPERTIES POSITION_INDEPENDENT_CODE ON)
+ set(engine_options "${gnu}-ffp-contract=off")
+-if(NEUTTS_X86)
++if(NEUTTS_X86 AND NOT NEUTTS_NO_AVX2)
+     list(APPEND engine_options -mavx2 -mfma -mf16c)
+ endif()
+ set_source_files_properties(
+@@ -192,6 +200,9 @@ endif()
+ target_include_directories(neutts PUBLIC include PRIVATE src)
+ target_compile_definitions(neutts PRIVATE NEUTTS_VERSION="${NEUTTS_VERSION}" NEUTTS_COMMIT="${NEUTTS_COMMIT}"
+     NEUTTS_TELEMETRY_URL="${NEUTTS_TELEMETRY_URL}" ${NEUTTS_TELEMETRY_DEFINITIONS})
++if(NEUTTS_X86 AND NEUTTS_NO_AVX2)
++    target_compile_definitions(neutts PRIVATE NEUTTS_NO_AVX2)   # no AVX2 check at model open
++endif()
+ if(NEUTTS_SHARED)
+     target_compile_definitions(neutts PRIVATE NEUTTS_EXPORTS)   # dllexport on Windows
+ endif()
+diff --git a/runtime/src/neutts.cpp b/runtime/src/neutts.cpp
+index 9666063..edfcade 100644
+--- a/runtime/src/neutts.cpp
++++ b/runtime/src/neutts.cpp
+@@ -275,7 +275,7 @@ static neutts_status model_open(const char * backbone_path, const char * decoder
+     static const bool utf8 = std::setlocale(LC_CTYPE, ".UTF-8") != nullptr;
+     (void) utf8;
+ #endif
+-#if defined(__x86_64__) || defined(_M_X64)
++#if (defined(__x86_64__) || defined(_M_X64)) && !defined(NEUTTS_NO_AVX2)
+ #if defined(_WIN32)
+     const bool avx2 = IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) != 0;
+ #else

@@ -1,7 +1,11 @@
 #ifdef _WIN32
 #include "neutts_loader.h"
+#include "cpu_select.h"
 
 #include <shlobj.h>
+
+#include <cstdlib>
+#include <cstring>
 
 namespace neuvoice {
 namespace {
@@ -60,14 +64,30 @@ bool NeuTtsRuntime::ensure_loaded(HMODULE sapi_module, std::string& err_out) {
     dll_dir_utf8_ = wide_to_utf8(dll_dir);
     config_path_utf8_ = get_config_path_utf8();
 
+    const char* chosen = kNeuttsDllName;
     if (!dll_) {
-        std::wstring neutts_path = (fs::path(dll_dir) / L"neutts.dll").wstring();
-        dll_ = LoadLibraryExW(neutts_path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
-        if (!dll_) {
-            dll_ = LoadLibraryW(neutts_path.c_str());
+        char force_buf[32]{};
+        DWORD force_n = GetEnvironmentVariableA("NEUVOICE_FORCE_COMPAT", force_buf, static_cast<DWORD>(sizeof(force_buf)));
+        const bool force_compat = force_n > 0 && force_n < sizeof(force_buf) && force_compat_value(force_buf);
+        const bool compat = use_compat_engine(cpu_supports_avx2_engine(), force_compat);
+
+        auto load_from_dir = [&](const char* name) -> HMODULE {
+            std::wstring wname(name, name + std::strlen(name));
+            std::wstring path = (fs::path(dll_dir) / wname).wstring();
+            HMODULE h = LoadLibraryExW(path.c_str(), nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+            if (!h) h = LoadLibraryW(path.c_str());
+            return h;
+        };
+
+        chosen = compat ? kNeuttsCompatDllName : kNeuttsDllName;
+        dll_ = load_from_dir(chosen);
+        if (!dll_ && !compat) {
+            // The AVX2 build is missing or won't load: fall back to the compatible build.
+            chosen = kNeuttsCompatDllName;
+            dll_ = load_from_dir(chosen);
         }
         if (!dll_) {
-            err_out = "Failed to load neutts.dll from " + wide_to_utf8(neutts_path);
+            err_out = std::string("Failed to load ") + chosen + " from " + dll_dir_utf8_;
             return false;
         }
         p_options_default_ = reinterpret_cast<fn_options_default>(GetProcAddress(dll_, "neutts_options_default"));
@@ -80,7 +100,7 @@ bool NeuTtsRuntime::ensure_loaded(HMODULE sapi_module, std::string& err_out) {
 
         if (!p_options_default_ || !p_model_open_ || !p_model_close_ || !p_voice_open_ ||
             !p_voice_close_ || !p_synthesize_stream_) {
-            err_out = "neutts.dll is missing required exported symbols";
+            err_out = std::string(chosen) + " is missing required exported symbols";
             return false;
         }
     }

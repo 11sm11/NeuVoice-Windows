@@ -1,5 +1,5 @@
 #define MyAppName "NeuVoice"
-#define MyAppVersion "1.2"
+#define MyAppVersion "1.3"
 #define MyAppExeName "NeuVoice.exe"
 
 [Setup]

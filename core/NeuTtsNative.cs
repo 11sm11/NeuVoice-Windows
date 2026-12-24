@@ -42,6 +42,12 @@ public unsafe delegate int NeuttsAudioCallback(float* samples, nuint nSamples, I
 
 public static class NeuTtsNative
 {
+    static NeuTtsNative()
+    {
+        // Runs before the first P/Invoke below, so the resolver picks neutts.dll or neutts-compat.dll.
+        NeuTtsNativeResolver.Register();
+    }
+
     public const int SampleRate = 24000;
     private const string DllName = "neutts";
 

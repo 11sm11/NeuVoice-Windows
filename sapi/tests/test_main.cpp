@@ -1,6 +1,7 @@
 #include "config.h"
 #include "pcm_utils.h"
 #include "text_chunker.h"
+#include "cpu_select.h"
 
 #include <cmath>
 #include <filesystem>
@@ -115,12 +116,36 @@ void test_pcm_utils() {
     check(faster.size() < sine.size() && faster.size() > sine.size() / 2, "time_scale_ola shortens at 1.5x");
 }
 
+
+void test_cpu_select() {
+    using namespace neuvoice;
+    check(std::string(select_neutts_dll_name(true, false)) == "neutts.dll",
+          "avx2+fma+f16c selects neutts.dll");
+    check(std::string(select_neutts_dll_name(false, false)) == "neutts-compat.dll",
+          "missing avx2/fma/f16c selects neutts-compat.dll");
+    check(std::string(select_neutts_dll_name(true, true)) == "neutts-compat.dll",
+          "NEUVOICE_FORCE_COMPAT selects neutts-compat.dll");
+    check(std::string(select_neutts_dll_name(false, true)) == "neutts-compat.dll",
+          "force compat without avx2 selects neutts-compat.dll");
+
+    check(force_compat_value("1") && force_compat_value("true") && force_compat_value("YES") &&
+              force_compat_value(" on "),
+          "force compat env values 1/true/yes/on");
+    check(!force_compat_value(nullptr) && !force_compat_value("") && !force_compat_value("0") &&
+              !force_compat_value("false"),
+          "force compat env unset/0/false");
+
+    const bool hw = cpu_supports_avx2_engine();
+    std::cout << "cpu_supports_avx2_engine() = " << (hw ? "true" : "false") << "\n";
+}
+
 } // namespace
 
 int main() {
     test_text_chunker();
     test_config_and_voices();
     test_pcm_utils();
+    test_cpu_select();
     if (g_failed == 0) {
         std::cout << "ALL SAPI CORE TESTS PASSED!\n";
         return 0;
